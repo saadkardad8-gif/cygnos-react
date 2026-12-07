@@ -48,3 +48,8 @@ Les réponses aux « questions du club » sont rattachées aux questions de la b
 - Domaines, équipe, questions du formulaire : `src/lib/data.ts`, `src/lib/faq.ts`.
 - Actualités, événements, ressources : `src/lib/contenu.ts`.
 - Quiz : `src/lib/quiz.ts`.
+
+## Publication sur GitHub Pages
+
+Le fichier `.github/workflows/pages.yml` construit le site (avec `BASE=/cygnos-react/`) et le publie à chaque envoi sur `main` : https://saadkardad8-gif.github.io/cygnos-react/
+Sur GitHub Pages, le site est statique : le formulaire de candidature reste en mode démonstration et `/admin` affiche « Administration indisponible », car il n'y a pas de serveur. Pour l'administration, utilisez `npm start` avec `API_URL` (voir plus haut).

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { chemin } from '@/lib/base';
 
 /**
  * Bouclier CYGNOS en 3D (Three.js) : corps en relief, loup en façade, anneaux et réseau de points en orbite.
@@ -125,7 +126,7 @@ export default function Bouclier3D({ cible, onPret }: { cible: React.RefObject<H
       };
       const boucle = (t: number) => { if (visible && !document.hidden) image(t); raf = requestAnimationFrame(boucle); };
 
-      const texture = new THREE.TextureLoader().load('/images/cygnos-bouclier.png', tex => {
+      const texture = new THREE.TextureLoader().load(chemin('/images/cygnos-bouclier.png'), tex => {
         if (annule) return;
         tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
         matFacade.map = tex; matFacade.needsUpdate = true;
