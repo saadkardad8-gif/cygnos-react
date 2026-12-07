@@ -1,6 +1,6 @@
 import Image from './Img';
 import { Col, Container, Row } from 'react-bootstrap';
-import { API_URL, MODE_DEMO } from '@/lib/client';
+import { Link } from 'react-router-dom';
 
 export default function PiedDePage() {
   const annee = new Date().getFullYear();
@@ -38,7 +38,7 @@ export default function PiedDePage() {
               <li><a href="#rejoindre">Nous contacter</a></li>
               <li><a href="#cyberlab">Laboratoire de cybersécurité</a></li>
               <li><a href="#rejoindre">Envoyer ma candidature</a></li>
-              {!MODE_DEMO && <li><a href={`${API_URL}/admin`}>Administration</a></li>}
+              <li><Link to="/admin">Administration</Link></li>
             </ul>
           </Col>
         </Row>

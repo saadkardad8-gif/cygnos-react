@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
 import CurseurCyber from './components/CurseurCyber';
 import Accueil from './pages/Accueil';
+import Admin from './pages/Admin';
 import Introuvable from './pages/Introuvable';
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <ToastProvider>
         <Routes>
           <Route path="/" element={<Accueil />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<Introuvable />} />
         </Routes>
         <CurseurCyber />

@@ -6,7 +6,7 @@ import type { Actualite, EvenementListe, Membre, QuestionFaq, Ressource } from '
 
 export const ACTUALITES: Actualite[] = [
   {
-    id: 'actu-monde', creeLe: '2026-01-15T09:00:00.000Z', titre: 'La cybersécurité dans le monde',
+    id: 'actu-monde', creeLe: '2026-01-15T09:00:00.000Z', publie: true, auteur: 'Bureau du club', titre: 'La cybersécurité dans le monde',
     contenu: 'Une attaque ne s’arrête pas aux frontières : une faille découverte à l’autre bout du monde peut toucher une entreprise marocaine le jour même. Partout, les organisations cherchent des personnes qui savent défendre. C’est ce que CYGNOS aide à apprendre.\n\n'
       + '• 4,44 M$ : coût moyen d’une fuite de données dans le monde en 2025, selon IBM. Il faut en moyenne 241 jours pour la repérer et la contenir.\n'
       + '• 95 % : des professionnels interrogés par ISC2 en 2025 (16 029 réponses) signalent au moins un manque de compétences dans leur équipe.\n'
@@ -14,7 +14,7 @@ export const ACTUALITES: Actualite[] = [
       + 'Sources : IBM, Cost of a Data Breach 2025 · ISC2, Cybersecurity Workforce Study 2025 · UIT, Global Cybersecurity Index 2024.'
   },
   {
-    id: 'actu-bienvenue', creeLe: '2026-01-05T09:00:00.000Z', titre: 'Bienvenue sur le site du club CYGNOS',
+    id: 'actu-bienvenue', creeLe: '2026-01-05T09:00:00.000Z', publie: true, auteur: 'Bureau du club', titre: 'Bienvenue sur le site du club CYGNOS',
     contenu: 'Le club de cybersécurité de l’ISGA a un nouveau site : candidature en ligne, événements, défis CTF, ressources pour apprendre et formulaire de contact. Les actualités du club seront publiées ici.'
   }
 ];

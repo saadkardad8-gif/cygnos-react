@@ -1,18 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { ANNEES, CAMPUS, DOMAINES, NIVEAUX } from '@/lib/data';
 import type { QuestionFaq } from '@/lib/types';
 import { QUESTION_CLUB_DEFAUT } from '@/lib/faq';
 import { candidatureSchema, erreursParChamp, type Erreurs } from '@/lib/validation';
 import { useToast } from './ToastProvider';
-import { appel, MODE_DEMO } from '@/lib/client';
+import { apiDisponible, appel } from '@/lib/client';
 
 type Valeurs = { nom: string; email: string; telephone: string; campus: string; filiere: string; annee: string; niveau: string; motivation: string; question: string; reponses: Record<string, string>; newsletter: boolean; domaines: string[]; consent: boolean; site: string };
 const VIDE: Valeurs = { nom: '', email: '', telephone: '', campus: '', filiere: '', annee: '', niveau: '', motivation: '', question: '', reponses: {}, newsletter: false, domaines: [], consent: false, site: '' };
 const ORDRE = ['nom', 'email', 'telephone', 'campus', 'filiere', 'annee', 'niveau', 'motivation', 'domaines', 'question', 'consent'] as const;
 const IDS: Record<string, string> = { nom: 'f-nom', email: 'f-email', telephone: 'f-tel', campus: 'f-campus', filiere: 'f-filiere', annee: 'f-annee', niveau: 'f-niveau', motivation: 'f-motivation', domaines: 'f-domaines', question: 'f-question', consent: 'f-consent' };
 
-export default function Candidature({ questions }: { questions: QuestionFaq[] }) {
+export default function Candidature({ questions: questionsInitiales }: { questions: QuestionFaq[] }) {
+  // Reliée au serveur, les questions viennent de sa base (leurs identifiants sont ceux que le serveur attend). Si le serveur ne propose pas
+  // /api/faq-questions (voir serveur-patch/), la section est masquée plutôt que de perdre les réponses en silence.
+  const [questions, setQuestions] = useState(questionsInitiales);
+  useEffect(() => {
+    void apiDisponible().then(async ok => {
+      if (!ok) return;
+      const r = await appel<{ questions: QuestionFaq[] }>('/api/faq-questions');
+      setQuestions(r.ok && Array.isArray(r.data.questions) ? r.data.questions : []);
+    });
+  }, []);
   // La question « Pourquoi voulez-vous rejoindre » existe déjà dans le formulaire (motivation) : on ne la pose pas deux fois.
   const questionsClub = questions.filter(q => q.question !== QUESTION_CLUB_DEFAUT);
   const notifier = useToast();
@@ -20,6 +30,7 @@ export default function Candidature({ questions }: { questions: QuestionFaq[] })
   const [err, setErr] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
   const [succes, setSucces] = useState(false);
+  const [demo, setDemo] = useState(false);
 
   const valider = (valeurs: Valeurs): Erreurs => { const r = candidatureSchema.safeParse(valeurs); return r.success ? {} : erreursParChamp(r.error); };
   // Revalide un seul champ (au départ du champ, ou à chaque frappe si une erreur est déjà affichée).
@@ -44,8 +55,10 @@ export default function Candidature({ questions }: { questions: QuestionFaq[] })
       return notifier('Le formulaire contient des erreurs. Corrigez les champs signalés.', 'erreur');
     }
     setEnvoi(true);
-    // Sans serveur configuré (VITE_API_URL vide) : mode démonstration, rien n'est envoyé.
-    if (MODE_DEMO) {
+    // Sans serveur configuré (API_URL absente) : mode démonstration, rien n'est envoyé.
+    const horsLigne = !(await apiDisponible());
+    setDemo(horsLigne);
+    if (horsLigne) {
       await new Promise(r => setTimeout(r, 600));
       setEnvoi(false); setV(VIDE); setErr({}); setSucces(true);
       return notifier('Mode démonstration : votre candidature n’a pas été envoyée.', 'alerte');
@@ -98,7 +111,7 @@ export default function Candidature({ questions }: { questions: QuestionFaq[] })
                   <div className="coche" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
                   <h3>Votre candidature a bien été enregistrée.</h3>
                   <p>Merci de votre intérêt pour CYGNOS. Le bureau du club examine votre dossier, répond à votre question s’il y en a une, et vous contactera par e-mail.</p>
-                  {MODE_DEMO && <p className="text-brume"><small>Mode démonstration : cette version n’est pas reliée au serveur du club, aucune candidature n’a été envoyée.</small></p>}
+                  {demo && <p className="text-brume"><small>Mode démonstration : cette version n’est pas reliée au serveur du club, aucune candidature n’a été envoyée.</small></p>}
                   <Button variant="ligne" size="sm" onClick={() => setSucces(false)}>Envoyer une autre candidature</Button>
                 </div>
               ) : (
