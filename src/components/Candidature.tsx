@@ -7,7 +7,7 @@ import type { QuestionFaq } from '@/lib/types';
 import { QUESTION_CLUB_DEFAUT } from '@/lib/faq';
 import { candidatureSchema, erreursParChamp, type Erreurs } from '@/lib/validation';
 import { useToast } from './ToastProvider';
-import { apiDisponible, appel } from '@/lib/client';
+import { apiDisponible, appel, SERVEUR_CLUB } from '@/lib/client';
 
 type Valeurs = { nom: string; email: string; telephone: string; campus: string; filiere: string; annee: string; niveau: string; motivation: string; question: string; reponses: Record<string, string>; newsletter: boolean; domaines: string[]; consent: boolean; site: string };
 const VIDE: Valeurs = { nom: '', email: '', telephone: '', campus: '', filiere: '', annee: '', niveau: '', motivation: '', question: '', reponses: {}, newsletter: false, domaines: [], consent: false, site: '' };
@@ -22,9 +22,9 @@ export default function Candidature({ questions: questionsInitiales }: { questio
   // /api/faq-questions (voir serveur-patch/), la section est masquée plutôt que de perdre les réponses en silence.
   const [questions, setQuestions] = useState(questionsInitiales);
   useEffect(() => {
-    void apiDisponible().then(async ok => {
+    void (SERVEUR_CLUB ? Promise.resolve(true) : apiDisponible()).then(async ok => {
       if (!ok) return;
-      const r = await appel<{ questions: QuestionFaq[] }>('/api/faq-questions');
+      const r = await appel<{ questions: QuestionFaq[] }>(`${SERVEUR_CLUB}/api/faq-questions`);
       setQuestions(r.ok && Array.isArray(r.data.questions) ? r.data.questions : []);
     });
   }, []);
@@ -62,14 +62,14 @@ export default function Candidature({ questions: questionsInitiales }: { questio
     }
     setEnvoi(true);
     // Sans serveur configuré (API_URL absente) : mode démonstration, rien n'est envoyé.
-    const horsLigne = !(await apiDisponible());
+    const horsLigne = !SERVEUR_CLUB && !(await apiDisponible());
     setDemo(horsLigne);
     if (horsLigne) {
       await new Promise(r => setTimeout(r, 600));
       setEnvoi(false); setV(VIDE); setErr({}); setSucces(true);
       return notifier('Mode démonstration : votre candidature n’a pas été envoyée.', 'alerte');
     }
-    const r = await appel('/api/candidatures', 'POST', v);
+    const r = await appel(`${SERVEUR_CLUB}/api/candidatures`, 'POST', v);
     setEnvoi(false);
     if (r.ok) { setV(VIDE); setErr({}); setSucces(true); notifier('Votre candidature a bien été enregistrée.'); }
     else if (r.data.erreurs) { setErr(r.data.erreurs); notifier(r.data.erreur ?? 'Le formulaire contient des erreurs.', r.status === 409 ? 'alerte' : 'erreur'); }

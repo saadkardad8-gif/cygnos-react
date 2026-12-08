@@ -24,6 +24,7 @@ jobs:
       - run: npm run build
         env:
           BASE: /cygnos-react/
+          VITE_SERVEUR_CLUB: https://cygnos-production.up.railway.app
       # Pages ne sait pas rediriger : /admin retombe sur la même page, que React Router affiche.
       - run: cp dist/index.html dist/404.html
       - run: |

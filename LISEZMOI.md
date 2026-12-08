@@ -52,4 +52,4 @@ Les réponses aux « questions du club » sont rattachées aux questions de la b
 ## Publication sur GitHub Pages
 
 Le fichier `.github/workflows/pages.yml` construit le site (avec `BASE=/cygnos-react/`) et le publie à chaque envoi sur `main` : https://saadkardad8-gif.github.io/cygnos-react/
-Sur GitHub Pages, le site est statique : le formulaire de candidature reste en mode démonstration et `/admin` affiche « Administration indisponible », car il n'y a pas de serveur. Pour l'administration, utilisez `npm start` avec `API_URL` (voir plus haut).
+Sur GitHub Pages, le site est statique. La variable `VITE_SERVEUR_CLUB` (dans le workflow) le relie au serveur Railway : les candidatures y sont envoyées et `/admin` ouvre l'administration du serveur. Côté serveur, seule l'origine du site GitHub est acceptée (`src/lib/vitrine.ts`, variable facultative `ORIGINES_VITRINE`).

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ConnexionAdmin from '@/components/admin/ConnexionAdmin';
 import AdminApp from '@/components/admin/AdminApp';
-import { appel, apiDisponible } from '@/lib/client';
+import { appel, apiDisponible, SERVEUR_CLUB } from '@/lib/client';
 import type { Moi } from '@/lib/roles';
 
 type Etat = { phase: 'chargement' } | { phase: 'demo' } | { phase: 'connexion' } | { phase: 'admin'; moi: Moi };
@@ -12,7 +12,11 @@ export default function Admin() {
   const [etat, setEtat] = useState<Etat>({ phase: 'chargement' });
 
   const actualiser = useCallback(async () => {
-    if (!(await apiDisponible())) return setEtat({ phase: 'demo' });
+    if (!(await apiDisponible())) {
+      // Sans serveur ici (GitHub Pages) : l'administration se trouve sur le serveur du club.
+      if (SERVEUR_CLUB) window.location.replace(`${SERVEUR_CLUB}/admin`);
+      return setEtat({ phase: 'demo' });
+    }
     const r = await appel<{ moi: Moi }>('/api/admin/moi');
     setEtat(r.ok && r.data.moi ? { phase: 'admin', moi: r.data.moi } : { phase: 'connexion' });
   }, []);
@@ -25,6 +29,15 @@ export default function Admin() {
   }, [actualiser]);
 
   if (etat.phase === 'chargement') return <main id="contenu" className="bo-log"><div className="carte"><p role="status">Chargement…</p></div></main>;
+  if (etat.phase === 'demo' && SERVEUR_CLUB) return (
+    <main id="contenu" className="bo-log">
+      <div className="carte">
+        <h1>Espace administration</h1>
+        <p role="status">Ouverture de l’administration sur le serveur du club…</p>
+        <a className="btn btn-primary btn-facette" href={`${SERVEUR_CLUB}/admin`}>Ouvrir l’administration</a>
+      </div>
+    </main>
+  );
   if (etat.phase === 'demo') return (
     <main id="contenu" className="bo-log">
       <div className="carte">

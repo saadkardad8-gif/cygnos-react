@@ -17,6 +17,9 @@ export async function appel<T = Record<string, unknown>>(chemin: string, methode
   }
 }
 
+/** Adresse du serveur du club pour un hébergement sans serveur (GitHub Pages). Vide ailleurs : les appels restent sur le même site. */
+export const SERVEUR_CLUB = (import.meta.env.VITE_SERVEUR_CLUB ?? '').replace(/\/+$/, '');
+
 let sondage: Promise<boolean> | null = null;
 /** Vrai si le site est relié au serveur du club (l'API répond en JSON). Sinon : mode démonstration. Le résultat est mémorisé. */
 export const apiDisponible = (): Promise<boolean> => {
