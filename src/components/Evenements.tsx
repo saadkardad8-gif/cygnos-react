@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Container } from 'react-bootstrap';
 import type { EvenementListe } from '@/lib/types';
 import { aujourdhuiMaroc } from '@/lib/dates';
-import { appel } from '@/lib/client';
+import { appel, SERVEUR_CLUB } from '@/lib/client';
 
 const dateFr = (iso: string) => {
   const d = new Date(iso + 'T00:00:00Z');
@@ -29,7 +29,7 @@ function Inscription({ e }: { e: EvenementListe }) {
   const envoyer = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setMessage(''); setErreurs({}); setEnvoi(true);
-    const r = await appel(`/api/evenements/${e.id}/inscription`, 'POST', { nom, email, consent, site: piege });
+    const r = await appel(`${SERVEUR_CLUB}/api/evenements/${e.id}/inscription`, 'POST', { nom, email, consent, site: piege });
     setEnvoi(false);
     if (r.ok) { setFait(true); return; }
     if (r.data.erreurs) { setErreurs(r.data.erreurs); document.getElementById(`ins-${e.id}-${r.data.erreurs.nom ? 'nom' : r.data.erreurs.email ? 'email' : 'consent'}`)?.focus(); return; }

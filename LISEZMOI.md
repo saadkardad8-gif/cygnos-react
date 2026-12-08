@@ -52,4 +52,4 @@ Les réponses aux « questions du club » sont rattachées aux questions de la b
 ## Publication sur GitHub Pages
 
 Le fichier `.github/workflows/pages.yml` construit le site (avec `BASE=/cygnos-react/`) et le publie à chaque envoi sur `main` : https://saadkardad8-gif.github.io/cygnos-react/
-Sur GitHub Pages, le site est statique. La variable `VITE_SERVEUR_CLUB` (dans le workflow) le relie au serveur Railway : les candidatures y sont envoyées et `/admin` ouvre l'administration du serveur. Côté serveur, seule l'origine du site GitHub est acceptée (`src/lib/vitrine.ts`, variable facultative `ORIGINES_VITRINE`).
+Sur GitHub Pages, le site est statique. La variable `VITE_SERVEUR_CLUB` (dans le workflow) le relie au serveur Railway : les événements, actualités, membres et ressources viennent de sa base, les candidatures et inscriptions y sont envoyées, et `/admin` ouvre l'administration du serveur. Côté serveur, seule l'origine du site GitHub est acceptée (`src/lib/vitrine.ts`, variable facultative `ORIGINES_VITRINE`).
