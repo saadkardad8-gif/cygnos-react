@@ -80,7 +80,7 @@ export default function Evenements({ evenements }: { evenements: EvenementListe[
     <section className="sec" id="evenements" data-section="evenements" aria-labelledby="t-evts">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-evts">Au programme</h2>
+          <h1 className="h2" id="t-evts">Au programme</h1>
           <p className="chapo">Ateliers, conférences et compétitions ouverts aux membres du club.</p>
         </div>
         {types.length > 0 && <div className="evt-filtres" role="group" aria-label="Filtrer les événements par type">

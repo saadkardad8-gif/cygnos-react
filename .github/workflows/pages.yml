@@ -26,6 +26,10 @@ jobs:
           BASE: /cygnos-react/
       # Pages ne sait pas rediriger : /admin retombe sur la même page, que React Router affiche.
       - run: cp dist/index.html dist/404.html
+      - run: |
+          for page in a-propos domaines evenements cyber-lab equipe actualites ressources quiz rejoindre admin; do
+            mkdir -p "dist/$page" && cp dist/index.html "dist/$page/index.html"
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

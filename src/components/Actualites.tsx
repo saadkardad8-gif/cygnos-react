@@ -8,7 +8,7 @@ export default function Actualites({ actualites }: { actualites: Actualite[] }) 
     <section className="sec" id="actualites" data-section="actualites" aria-labelledby="t-actus">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-actus">Dernières nouvelles du club</h2>
+          <h1 className="h2" id="t-actus">Dernières nouvelles du club</h1>
           <p className="chapo">Résultats de compétitions, nouveaux ateliers, annonces du bureau.</p>
         </div>
         {actualites.length ? (

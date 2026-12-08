@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { PAGES } from '@/lib/pages';
 import { useRef, useState } from 'react';
 import { Container } from 'react-bootstrap';
 import { messageScore, QUIZ } from '@/lib/quiz';
@@ -31,7 +33,7 @@ export default function Quiz() {
   };
   const partager = async (score: number) => {
     const texte = `J’ai obtenu ${score}/${total} au quiz de cybersécurité du club CYGNOS (ISGA). Et vous ?`;
-    const url = `${location.origin}/#quiz`;
+    const url = `${location.origin}${import.meta.env.BASE_URL}quiz`;
     try {
       if (typeof navigator.share === 'function') { await navigator.share({ text: texte, url }); return; }
       await navigator.clipboard.writeText(`${texte} ${url}`);
@@ -45,7 +47,7 @@ export default function Quiz() {
     <section className="sec quiz" id="quiz" data-section="quiz" aria-labelledby="t-quiz">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-quiz">Testez vos réflexes</h2>
+          <h1 className="h2" id="t-quiz">Testez vos réflexes</h1>
           <p className="chapo">{total} questions sur le phishing et les mots de passe. Pas de compte, rien n’est enregistré.</p>
         </div>
         <div className="quiz-carte">
@@ -95,7 +97,7 @@ export default function Quiz() {
               <div className="d-flex gap-2 flex-wrap justify-content-center">
                 <button type="button" className="btn btn-primary btn-facette" onClick={() => void partager(etat.score)}>Partager mon score</button>
                 <button type="button" className="btn btn-ligne" onClick={demarrer}>Refaire le quiz</button>
-                <a className="btn btn-ligne" href="#rejoindre">Rejoindre le club</a>
+                <Link className="btn btn-ligne" to={PAGES.rejoindre[0]}>Rejoindre le club</Link>
               </div>
               {partage && <p className="quiz-partage" aria-live="polite">{partage}</p>}
             </div>

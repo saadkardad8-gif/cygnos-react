@@ -82,7 +82,7 @@ export default function CyberLab() {
     <section className="sec" id="cyberlab" data-section="cyberlab" aria-labelledby="t-lab">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-lab">Laboratoire de cybersécurité</h2>
+          <h1 className="h2" id="t-lab">Laboratoire de cybersécurité</h1>
           <p className="chapo">Un espace de travail isolé où l’on expérimente, on casse, on répare et on documente.</p>
         </div>
         <Row className="gx-lg-5 gy-5">

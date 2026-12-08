@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { PAGES } from '@/lib/pages';
 import { useEffect, useState } from 'react';
 import { Button, Col, Container, Form, Row } from 'react-bootstrap';
 import { ANNEES, CAMPUS, DOMAINES, NIVEAUX } from '@/lib/data';
@@ -11,6 +13,9 @@ type Valeurs = { nom: string; email: string; telephone: string; campus: string; 
 const VIDE: Valeurs = { nom: '', email: '', telephone: '', campus: '', filiere: '', annee: '', niveau: '', motivation: '', question: '', reponses: {}, newsletter: false, domaines: [], consent: false, site: '' };
 const ORDRE = ['nom', 'email', 'telephone', 'campus', 'filiere', 'annee', 'niveau', 'motivation', 'domaines', 'question', 'consent'] as const;
 const IDS: Record<string, string> = { nom: 'f-nom', email: 'f-email', telephone: 'f-tel', campus: 'f-campus', filiere: 'f-filiere', annee: 'f-annee', niveau: 'f-niveau', motivation: 'f-motivation', domaines: 'f-domaines', question: 'f-question', consent: 'f-consent' };
+
+// Brouillon gardé en mémoire (jamais enregistré sur l'appareil) : changer de page n'efface pas la saisie.
+let brouillon = VIDE;
 
 export default function Candidature({ questions: questionsInitiales }: { questions: QuestionFaq[] }) {
   // Reliée au serveur, les questions viennent de sa base (leurs identifiants sont ceux que le serveur attend). Si le serveur ne propose pas
@@ -26,7 +31,8 @@ export default function Candidature({ questions: questionsInitiales }: { questio
   // La question « Pourquoi voulez-vous rejoindre » existe déjà dans le formulaire (motivation) : on ne la pose pas deux fois.
   const questionsClub = questions.filter(q => q.question !== QUESTION_CLUB_DEFAUT);
   const notifier = useToast();
-  const [v, setV] = useState<Valeurs>(VIDE);
+  const [v, setV] = useState<Valeurs>(() => brouillon);
+  useEffect(() => { brouillon = v; }, [v]);
   const [err, setErr] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
   const [succes, setSucces] = useState(false);
@@ -95,12 +101,12 @@ export default function Candidature({ questions: questionsInitiales }: { questio
         <Row className="gx-lg-5 gy-5 rejoindre-grille">
           <Col lg={4}>
             <div className="colonne-fixe">
-              <h2 className="h2" id="t-rejoindre">Candidature et questions : un seul formulaire</h2>
+              <h1 className="h2" id="t-rejoindre">Candidature et questions : un seul formulaire</h1>
               <p className="chapo">Envoyez votre candidature et, si vous le souhaitez, vos questions au bureau. Aucun prérequis : il suffit d’être étudiant à l’ISGA et d’avoir envie d’apprendre.</p>
               <ol className="etapes">
                 <li><a href="#f-nom"><b>Envoyez votre candidature</b><span>Ajoutez votre question si vous en avez une.</span></a></li>
-                <li><a href="#equipe"><b>Le bureau l’examine</b><span>Nous revenons vers vous par e-mail.</span></a></li>
-                <li><a href="#evenements"><b>Vous rejoignez le club</b><span>Accès aux ateliers, au Cyber Lab et à la Cyber Arena.</span></a></li>
+                <li><Link to={PAGES.equipe[0]}><b>Le bureau l’examine</b><span>Nous revenons vers vous par e-mail.</span></Link></li>
+                <li><Link to={PAGES.evenements[0]}><b>Vous rejoignez le club</b><span>Accès aux ateliers, au Cyber Lab et à la Cyber Arena.</span></Link></li>
               </ol>
             </div>
           </Col>

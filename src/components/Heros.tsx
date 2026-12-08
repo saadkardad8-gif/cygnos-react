@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { PAGES } from '@/lib/pages';
 import Image from './Img';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
@@ -67,8 +69,8 @@ export default function Heros() {
             <h1 id="titre-heros" className="entree">Le monde numérique a besoin de défenseurs.<span className="curseur" aria-hidden="true" /></h1>
             <p className="sous-titre entree e2">Explorez la cybersécurité. Maîtrisez la technologie. Protégez l’avenir.</p>
             <div className="actions entree e3">
-              <a className="btn btn-primary btn-facette" href="#apropos">Découvrir CYGNOS</a>
-              <a className="btn btn-ligne" href="#rejoindre">Rejoindre le club</a>
+              <Link className="btn btn-primary btn-facette" to={PAGES.apropos[0]}>Découvrir CYGNOS</Link>
+              <Link className="btn btn-ligne" to={PAGES.rejoindre[0]}>Rejoindre le club</Link>
             </div>
           </Col>
           <Col lg={4} className="order-first order-lg-last">
@@ -79,7 +81,6 @@ export default function Heros() {
           </Col>
         </Row>
       </Container>
-      <a className="defiler" href="#apropos">défiler</a>
     </section>
   );
 }

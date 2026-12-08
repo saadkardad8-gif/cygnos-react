@@ -6,7 +6,7 @@ export default function Domaines() {
     <section className="sec fond" id="domaines" data-section="domaines" aria-labelledby="t-domaines">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-domaines">Huit terrains d’entraînement</h2>
+          <h1 className="h2" id="t-domaines">Huit terrains d’entraînement</h1>
           <p className="chapo">Choisissez un domaine pour voir ce que l’on y pratique au club.</p>
         </div>
         <Tab.Container defaultActiveKey={DOMAINES[0].id}>

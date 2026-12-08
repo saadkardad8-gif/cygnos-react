@@ -12,7 +12,7 @@ export default function APropos() {
   return (
     <section className="sec" id="apropos" data-section="apropos" aria-labelledby="t-apropos">
       <Container>
-        <div className="tete"><h2 className="h2" id="t-apropos">Un club d’étudiants qui apprennent à défendre</h2></div>
+        <div className="tete"><h1 className="h2" id="t-apropos">Un club d’étudiants qui apprennent à défendre</h1></div>
         <Row className="gx-lg-5 gy-5">
           <Col lg={6} className="apropos-texte">
             <p><strong>CYGNOS est le club de cybersécurité de l’ISGA.</strong> Il réunit les étudiantes et les étudiants curieux de comprendre comment les systèmes sont attaqués, afin de savoir les protéger.</p>

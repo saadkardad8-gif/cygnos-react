@@ -11,7 +11,7 @@ export default function Ressources({ ressources }: { ressources: Ressource[] }) 
     <section className="sec fond" id="ressources" data-section="ressources" aria-labelledby="t-ressources">
       <Container>
         <div className="tete">
-          <h2 className="h2" id="t-ressources">Pour apprendre</h2>
+          <h1 className="h2" id="t-ressources">Pour apprendre</h1>
           <p className="chapo">Des cours, des outils et des plateformes d’entraînement choisis par le bureau, pour progresser à votre rythme.</p>
         </div>
         {presents.length > 1 && <div className="evt-filtres" role="group" aria-label="Filtrer les ressources par domaine">

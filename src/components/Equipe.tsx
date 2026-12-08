@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { PAGES } from '@/lib/pages';
 import { useState } from 'react';
 import { Button, Container, Modal } from 'react-bootstrap';
 import type { Membre } from '@/lib/types';
@@ -26,7 +28,7 @@ export default function Equipe({ equipe }: { equipe: Membre[] }) {
   return (
     <section className="sec fond" id="equipe" data-section="equipe" aria-labelledby="t-equipe">
       <Container>
-        <div className="tete"><h2 className="h2" id="t-equipe">Le bureau du club</h2></div>
+        <div className="tete"><h1 className="h2" id="t-equipe">Le bureau du club</h1></div>
         <div className="equipe-grille">
           {bureau.length ? bureau.map(carte) : <div className="membre"><p>La composition du bureau sera bientôt publiée.</p></div>}
         </div>
@@ -49,7 +51,7 @@ export default function Equipe({ equipe }: { equipe: Membre[] }) {
               <dt>Fonction</dt><dd>{choisi.role}</dd>
               {choisi.presentation && <><dt>Présentation</dt><dd>{choisi.presentation}</dd></>}
               <dt>E-mail</dt>
-              <dd>{choisi.email ? <a href={`mailto:${choisi.email}`}>{choisi.email}</a> : <>Non renseigné. Utilisez le <a href="#rejoindre" onClick={() => setChoisi(null)}>formulaire</a>.</>}</dd>
+              <dd>{choisi.email ? <a href={`mailto:${choisi.email}`}>{choisi.email}</a> : <>Non renseigné. Utilisez le <Link to={PAGES.rejoindre[0]}>formulaire</Link>.</>}</dd>
             </dl>
             <div className="text-end"><Button variant="ligne" size="sm" onClick={() => setChoisi(null)}>Fermer</Button></div>
           </Modal.Body>

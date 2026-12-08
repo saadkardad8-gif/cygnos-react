@@ -2,41 +2,39 @@ import Image from './Img';
 import { useEffect, useState } from 'react';
 import { Container, Nav, NavDropdown, Navbar } from 'react-bootstrap';
 import BoutonTheme from './BoutonTheme';
+import { Link, useLocation } from 'react-router-dom';
+import { PAGES, type Page } from '@/lib/pages';
 
-const LIENS = [
-  ['accueil', 'Accueil'], ['apropos', 'À propos'], ['domaines', 'Nos domaines'], ['evenements', 'Événements'], ['cyberlab', 'Cyber Lab'], ['equipe', 'Notre équipe']
-] as const;
-const PLUS = [['actualites', 'Actualités'], ['ressources', 'Ressources'], ['quiz', 'Quiz']] as const;
+const LIENS: Page[] = ['accueil', 'apropos', 'domaines', 'evenements', 'cyberlab', 'equipe'];
+const PLUS: Page[] = ['actualites', 'ressources', 'quiz'];
 
 export default function BarreNavigation() {
   const [ouvert, setOuvert] = useState(false);
-  const [actif, setActif] = useState('accueil');
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setActif((e.target as HTMLElement).dataset.section ?? ''); }), { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('[data-section]').forEach(s => obs.observe(s));
-    return () => obs.disconnect();
-  }, []);
+  const { pathname, key } = useLocation();
+  const actif = (id: Page) => pathname.replace(/(.)\/$/, '$1') === PAGES[id][0];
+  // Le menu mobile se referme dès qu'on change de page (et reste ouvert quand on déplie « Plus »).
+  useEffect(() => setOuvert(false), [key]);
+  const lien = (id: Page) => ({ as: Link, to: PAGES[id][0], className: actif(id) ? 'actif' : '', 'aria-current': actif(id) ? 'page' as const : undefined });
 
   return (
     <Navbar expand="xl" fixed="top" variant="dark" className="barre-haut" expanded={ouvert} onToggle={setOuvert} aria-label="Navigation principale">
       <Container>
         <div className="d-flex align-items-center">
-          <a className="marque" href="#accueil" aria-label="CYGNOS – retour à l’accueil">
+          <Link className="marque" to="/" aria-label="CYGNOS – retour à l’accueil">
             <Image src="/images/cygnos-bouclier.png" alt="" width={300} height={292} priority /><span>CYGNOS</span>
-          </a>
+          </Link>
         </div>
         <div className="d-flex align-items-center gap-2 ms-auto order-xl-last d-xl-none">
           <BoutonTheme />
           <Navbar.Toggle aria-controls="menu-principal" aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} />
         </div>
         <Navbar.Collapse id="menu-principal" className="justify-content-end">
-          <Nav onClick={() => setOuvert(false)}>
-            {LIENS.map(([id, nom]) => <Nav.Link key={id} href={`#${id}`} className={actif === id ? 'actif' : ''}>{nom}</Nav.Link>)}
-            <NavDropdown title="Plus" id="menu-plus" menuVariant="dark" className={PLUS.some(([id]) => id === actif) ? 'actif' : ''}>
-              {PLUS.map(([id, nom]) => <NavDropdown.Item key={id} href={`#${id}`} active={actif === id}>{nom}</NavDropdown.Item>)}
+          <Nav>
+            {LIENS.map(id => <Nav.Link key={id} {...lien(id)}>{PAGES[id][1]}</Nav.Link>)}
+            <NavDropdown title="Plus" id="menu-plus" menuVariant="dark" className={PLUS.some(actif) ? 'actif' : ''}>
+              {PLUS.map(id => <NavDropdown.Item key={id} as={Link} to={PAGES[id][0]} active={actif(id)}>{PAGES[id][1]}</NavDropdown.Item>)}
             </NavDropdown>
-            <Nav.Item className="nav-cta"><Nav.Link href="#rejoindre" className={actif === 'rejoindre' ? 'actif' : ''}>Rejoindre CYGNOS</Nav.Link></Nav.Item>
+            <Nav.Item className="nav-cta"><Nav.Link {...lien('rejoindre')}>{PAGES.rejoindre[1]}</Nav.Link></Nav.Item>
           </Nav>
           <BoutonTheme className="d-none d-xl-inline-flex" />
         </Navbar.Collapse>
