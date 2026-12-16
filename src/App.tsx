@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
 import CurseurCyber from './components/CurseurCyber';
 import SansWifi from './components/SansWifi';
+import EnregistrerHorsLigne from './components/EnregistrerHorsLigne';
 import SectionTerminal from './components/SectionTerminal';
 import Gabarit from './pages/Gabarit';
 import Heros from './components/Heros';
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="*" element={<Introuvable />} />
         </Routes>
         <CurseurCyber />
+        <EnregistrerHorsLigne />
         <SansWifi />
       </ToastProvider>
     </>

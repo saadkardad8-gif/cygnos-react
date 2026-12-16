@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 const RACINE = join(fileURLToPath(new URL('.', import.meta.url)), 'dist');
 const API = process.env.API_URL ? new URL(process.env.API_URL.replace(/\/+$/, '')) : null;
 const PORT = Number(process.env.PORT || 8080);
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+// Fichiers qui doivent toujours être revérifiés : pages, service worker et page « hors ligne » (leur nom ne change pas d'une version à l'autre).
+const SANS_CACHE = new Set(['.html', '/sw.js', '/hors-ligne.css', '/hors-ligne.js']);
 
 function passerelle(req, res) {
   if (!API) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('API non configurée (variable API_URL).'); }
@@ -28,6 +30,6 @@ createServer((req, res) => {
   if (!fichier.startsWith(RACINE)) { res.writeHead(403); return res.end(); }
   if (!existsSync(fichier) || statSync(fichier).isDirectory()) fichier = join(RACINE, 'index.html'); // routes de l'application (/admin…)
   const ext = extname(fichier);
-  res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
+  res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': ext === '.html' || SANS_CACHE.has(url.pathname) ? 'no-cache' : 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' });
   createReadStream(fichier).pipe(res);
 }).listen(PORT, () => console.log(`CYGNOS : http://localhost:${PORT}${API ? ` (API : ${API.origin})` : ' (mode démonstration)'}`));
