@@ -1,0 +1,10 @@
+import { charger } from '../src/config.mjs';
+import { fermer, ouvrir, requete } from '../src/bd.mjs';
+await ouvrir(charger().sql);
+const a = await requete("SELECT CONVERT(varchar(10), CONNECTIONPROPERTY('encrypt_option')) AS e, CONVERT(varchar(30), CONNECTIONPROPERTY('net_transport')) AS t");
+console.log(JSON.stringify(a.lignes));
+const b = await requete("SELECT name FROM sys.sql_logins WHERE name <> N'cygnos_api'");
+console.log(JSON.stringify(b.lignes.map(l => l.name)));
+const c = await requete("SELECT IS_SRVROLEMEMBER('sysadmin') AS sysadmin, HAS_PERMS_BY_NAME(NULL,NULL,'VIEW ANY DEFINITION') AS vad");
+console.log(JSON.stringify(c.lignes));
+await fermer();
