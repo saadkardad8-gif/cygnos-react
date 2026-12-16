@@ -9,6 +9,7 @@ export const PAGES = {
   actualites: ['/actualites', 'Actualités'],
   ressources: ['/ressources', 'Ressources'],
   quiz: ['/quiz', 'Quiz'],
+  chasse: ['/chasse', 'Chasse au flag'],
   rejoindre: ['/rejoindre', 'Rejoindre CYGNOS']
 } as const;
 export type Page = keyof typeof PAGES;

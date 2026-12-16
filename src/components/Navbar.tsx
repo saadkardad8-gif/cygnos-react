@@ -2,11 +2,12 @@ import Image from './Img';
 import { useEffect, useState } from 'react';
 import { Container, Nav, NavDropdown, Navbar } from 'react-bootstrap';
 import BoutonTheme from './BoutonTheme';
+import BoutonRecherche from './BoutonRecherche';
 import { Link, useLocation } from 'react-router-dom';
 import { PAGES, type Page } from '@/lib/pages';
 
 const LIENS: Page[] = ['accueil', 'apropos', 'domaines', 'evenements', 'cyberlab', 'equipe'];
-const PLUS: Page[] = ['actualites', 'ressources', 'quiz'];
+const PLUS: Page[] = ['actualites', 'ressources', 'quiz', 'chasse'];
 
 export default function BarreNavigation() {
   const [ouvert, setOuvert] = useState(false);
@@ -25,6 +26,7 @@ export default function BarreNavigation() {
           </Link>
         </div>
         <div className="d-flex align-items-center gap-2 ms-auto order-xl-last d-xl-none">
+          <BoutonRecherche />
           <BoutonTheme />
           <Navbar.Toggle aria-controls="menu-principal" aria-label={ouvert ? 'Fermer le menu' : 'Ouvrir le menu'} />
         </div>
@@ -36,6 +38,7 @@ export default function BarreNavigation() {
             </NavDropdown>
             <Nav.Item className="nav-cta"><Nav.Link {...lien('rejoindre')}>{PAGES.rejoindre[1]}</Nav.Link></Nav.Item>
           </Nav>
+          <BoutonRecherche className="d-none d-xl-inline-flex" />
           <BoutonTheme className="d-none d-xl-inline-flex" />
         </Navbar.Collapse>
       </Container>

@@ -6,6 +6,15 @@ const EVENEMENT = 'cygnos-theme';
 
 const lire = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
+/** Passe du thème sombre au thème clair (et inversement), mémorise le choix et prévient les boutons. Utilisée aussi par le terminal et la palette Ctrl+K. */
+export function basculerTheme(): Theme {
+  const suivant: Theme = lire() === 'light' ? 'dark' : 'light';
+  if (suivant === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem(CLE, suivant); } catch { /* navigation privée : le choix ne sera pas mémorisé */ }
+  window.dispatchEvent(new Event(EVENEMENT));
+  return suivant;
+}
+
 /** Bascule entre le thème sombre (par défaut) et le thème clair. Le choix est mémorisé dans ce navigateur uniquement. */
 export default function BoutonTheme({ className = '' }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null);
@@ -17,16 +26,9 @@ export default function BoutonTheme({ className = '' }: { className?: string }) 
     return () => window.removeEventListener(EVENEMENT, maj);
   }, []);
 
-  const basculer = () => {
-    const suivant: Theme = lire() === 'light' ? 'dark' : 'light';
-    if (suivant === 'light') document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem(CLE, suivant); } catch { /* navigation privée : le choix ne sera pas mémorisé */ }
-    window.dispatchEvent(new Event(EVENEMENT));
-  };
-
   const versClair = theme !== 'light';
   return (
-    <button type="button" className={`bouton-theme ${className}`.trim()} onClick={basculer}
+    <button type="button" className={`bouton-theme ${className}`.trim()} onClick={basculerTheme}
       aria-label={theme === null ? 'Changer de thème' : versClair ? 'Passer en mode clair' : 'Passer en mode sombre'}>
       {versClair ? (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

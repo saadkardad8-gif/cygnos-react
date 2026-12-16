@@ -28,7 +28,7 @@ jobs:
       # Pages ne sait pas rediriger : /admin retombe sur la même page, que React Router affiche.
       - run: cp dist/index.html dist/404.html
       - run: |
-          for page in a-propos domaines evenements cyber-lab equipe actualites ressources quiz rejoindre admin; do
+          for page in a-propos domaines evenements cyber-lab equipe actualites ressources quiz rejoindre chasse archives-du-loup admin; do
             mkdir -p "dist/$page" && cp dist/index.html "dist/$page/index.html"
           done
       - uses: actions/configure-pages@v5

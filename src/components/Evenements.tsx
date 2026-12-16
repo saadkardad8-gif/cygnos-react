@@ -4,6 +4,7 @@ import { Container } from 'react-bootstrap';
 import type { EvenementListe } from '@/lib/types';
 import { aujourdhuiMaroc } from '@/lib/dates';
 import { appel, SERVEUR_CLUB } from '@/lib/client';
+import { telechargerIcs } from '@/lib/ics';
 
 const dateFr = (iso: string) => {
   const d = new Date(iso + 'T00:00:00Z');
@@ -93,7 +94,7 @@ export default function Evenements({ evenements }: { evenements: EvenementListe[
             return (
               <li className="evt" key={e.id}>
                 <div className={`evt-date${d ? '' : ' tbd'}`}>{d || 'Date à confirmer'}{e.lieu && <small>{e.lieu}</small>}</div>
-                <div><h3>{e.titre}</h3>{e.description && <p>{e.description}</p>}{inscriptionsOuvertes && <Inscription e={e} />}</div>
+                <div><h3>{e.titre}</h3>{e.description && <p>{e.description}</p>}{e.date && !(e.date < aujourdhui) && <button type="button" className="evt-ics" onClick={() => telechargerIcs(e)}>Ajouter à mon calendrier</button>}{inscriptionsOuvertes && <Inscription e={e} />}</div>
                 <span className="tag">{e.type}</span>
               </li>
             );

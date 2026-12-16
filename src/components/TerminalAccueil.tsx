@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { PAGES, type Page } from '@/lib/pages';
 import { DOMAINES } from '@/lib/data';
 import { aujourdhuiMaroc } from '@/lib/dates';
+import { DRAPEAUX, SECRET_TERMINAL, trouves, valider } from '@/lib/chasse';
+import { basculerTheme } from './BoutonTheme';
 
 export type DonneesTerminal = {
   actualiser: () => void;
@@ -22,7 +24,13 @@ const SECTIONS: Record<string, [string, string]> = {
   ressources: ['ressources', 'les ressources'], lab: ['cyberlab', 'le Cyber Lab'], cyberlab: ['cyberlab', 'le Cyber Lab'], equipe: ['equipe', 'l’équipe'],
   join: ['rejoindre', 'le formulaire de candidature'], rejoindre: ['rejoindre', 'le formulaire de candidature']
 };
-const COMMANDES = ['help', 'about', 'team', 'events', 'domains', 'resources', 'join', 'open', 'whoami', 'date', 'clear'];
+const COMMANDES = ['help', 'about', 'team', 'events', 'domains', 'resources', 'join', 'open', 'whoami', 'date', 'clear', 'ls', 'cat', 'base64', 'nmap', 'ping', 'neofetch', 'matrix', 'hack', 'history', 'theme', 'ctf', 'flag', 'echo', 'pwd', 'uname', 'id'];
+const pause = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+const CLE_HISTORIQUE = 'cygnos-terminal-historique';
+const lireHistorique = (): string[] => { try { const v = JSON.parse(localStorage.getItem(CLE_HISTORIQUE) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 30) : []; } catch { return []; } };
+const LOUP = [
+  '      /\\       /\\', '     /  \\_____/  \\', '    /  _       _  \\', '   |  (o)     (o)  |', '    \\      /\\      /', '     \\    /__\\    /', '      \\__\\____/__/'
+];
 const PUCES = ['help', 'team', 'events', 'join'];
 
 /** Page du site pour une rubrique du terminal (la Cyber Arena est au bas de la page Événements). */
@@ -36,7 +44,7 @@ export default function TerminalAccueil({ equipe, evenements, nbRessources, actu
   const [lignes, setLignes] = useState<Ligne[]>(accueil);
   const [saisie, setSaisie] = useState('');
   const [occupe, setOccupe] = useState(false);
-  const historique = useRef<string[]>([]);
+  const historique = useRef<string[]>(lireHistorique());
   const position = useRef(-1);
   const corps = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLInputElement>(null);
@@ -52,10 +60,25 @@ export default function TerminalAccueil({ equipe, evenements, nbRessources, actu
     const eco: Ligne = { t: 'cmd', texte: brut.trim().slice(0, 120) };
     if (!texte) { setLignes(l => [...l, { t: 'cmd', texte: '' }]); return; }
     historique.current = [texte, ...historique.current.filter(h => h !== texte)].slice(0, 30);
+    try { localStorage.setItem(CLE_HISTORIQUE, JSON.stringify(historique.current)); } catch { /* stockage indisponible */ }
     position.current = -1;
     const [mot, ...args] = texte.split(' ');
     const cmd = mot.toLowerCase();
     const ajouter = (...l: Ligne[]) => setLignes(p => [...p, eco, ...l].slice(-150));
+    /** Sortie qui arrive ligne après ligne, comme une vraie commande qui travaille. */
+    const lent = async (delai: number, ...l: Ligne[]) => {
+      setLignes(p => [...p, eco].slice(-150)); setOccupe(true);
+      for (const x of l) { await pause(delai); setLignes(p => [...p, x].slice(-150)); }
+      setOccupe(false);
+    };
+    const fichiers: Record<string, () => Ligne[]> = {
+      'about.txt': () => sortie('CYGNOS : club de cybersécurité de l’ISGA. Ateliers, défis CTF, conférences, laboratoire isolé.'),
+      'equipe.txt': () => equipe.map<Ligne>(m => ({ t: 'out', texte: `${m.nom.padEnd(24)} ${m.role}` })),
+      'evenements.txt': () => evenements.length ? evenements.map<Ligne>(e => ({ t: 'out', texte: `${e.date || 'à venir'}  ${e.titre}` })) : sortie('Aucun événement annoncé.'),
+      'flag.txt': () => sortie(['Permission refusée. Le vrai défi t’attend dans la Cyber Arena : tape « open arene ».', 'ambre']),
+      '.secret': () => sortie(SECRET_TERMINAL, ['(ça ressemble à du base64 : essaie « base64 -d » suivi de ce texte)', 'mut'])
+    };
+    const cible = args[0] && !args[0].startsWith('-') ? args[0] : 'cygnos.lab';
 
     switch (cmd) {
       case 'help': case 'aide': case '?':
@@ -68,6 +91,11 @@ export default function TerminalAccueil({ equipe, evenements, nbRessources, actu
           '  resources      ressources pour apprendre',
           '  join           rejoindre le club',
           '  open <section> aller à une section (ex. open arene)',
+          '  ls, cat <f>    explorer les fichiers (essayez « ls -a »)',
+          '  nmap, ping     simulations pédagogiques',
+          '  neofetch       le club en un coup d’œil',
+          '  ctf, flag <x>  chasse au flag (cinq drapeaux cachés)',
+          '  matrix, theme  pour s’amuser',
           '  clear          vider l’écran'
         ));
       case 'about':
@@ -107,8 +135,92 @@ export default function TerminalAccueil({ equipe, evenements, nbRessources, actu
       }
       case 'whoami': return ajouter(...sortie('visiteur — futur membre de CYGNOS ?'));
       case 'date': return ajouter(...sortie(new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Casablanca' })));
-      case 'ls': return ajouter(...sortie('about.txt  equipe.txt  evenements.txt  flag.txt'));
-      case 'cat': return ajouter(...sortie(/flag/i.test(args[0] ?? '') ? ['Permission refusée. Le vrai défi t’attend dans la Cyber Arena : tape « open arene ».', 'ambre'] : ['Fichier introuvable.', 'err']));
+      case 'ls': {
+        const tout = args.some(x => /^-[a-z]*a/.test(x));
+        return ajouter(...sortie(tout ? '.  ..  about.txt  equipe.txt  evenements.txt  flag.txt  .secret' : 'about.txt  equipe.txt  evenements.txt  flag.txt'));
+      }
+      case 'cat': {
+        const nom = (args[0] ?? '').replace(/^\.\//, '');
+        if (!nom) return ajouter(...sortie(['Usage : cat <fichier>. Essayez « ls ».', 'err']));
+        const f = fichiers[nom];
+        return ajouter(...(f ? f() : sortie([`cat : ${nom.slice(0, 30)} : fichier introuvable.`, 'err'])));
+      }
+      case 'base64': {
+        const decoder = args[0] === '-d' || args[0] === '--decode';
+        const texteB64 = (decoder ? args.slice(1) : args).join('');
+        if (!decoder || !texteB64) return ajouter(...sortie(['Usage : base64 -d <texte>', 'err']));
+        try {
+          const octets = Uint8Array.from(atob(texteB64), c => c.charCodeAt(0));
+          return ajouter(...sortie(new TextDecoder('utf-8', { fatal: true }).decode(octets).slice(0, 200)));
+        } catch { return ajouter(...sortie(['base64 : entrée invalide.', 'err'])); }
+      }
+      case 'echo': {
+        const m = texte.match(/^echo\s+(.+?)\s*\|\s*base64\s+(-d|--decode)\s*$/i);   // echo XXX | base64 -d
+        if (m) {
+          try { return ajouter(...sortie(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(m[1].replace(/^["']|["']$/g, '')), c => c.charCodeAt(0))).slice(0, 200))); }
+          catch { return ajouter(...sortie(['base64 : entrée invalide.', 'err'])); }
+        }
+        return ajouter(...sortie(args.join(' ').slice(0, 120)));
+      }
+      case 'nmap': {
+        const hote = cible.replace(/[^\w.\-]/g, '').slice(0, 40) || 'cygnos.lab';
+        return lent(380,
+          { t: 'out', texte: `Starting Nmap (simulation pédagogique, aucun paquet envoyé)`, c: 'mut' },
+          { t: 'out', texte: `Nmap scan report for ${hote}` },
+          { t: 'out', texte: 'PORT     STATE   SERVICE' },
+          { t: 'out', texte: '22/tcp   open    ssh      (chiffré)', c: 'ok' },
+          { t: 'out', texte: '80/tcp   open    http' },
+          { t: 'out', texte: '443/tcp  open    https', c: 'ok' },
+          { t: 'out', texte: '23/tcp   closed  telnet   (bien vu : à ne jamais exposer)', c: 'ambre' },
+          { t: 'out', texte: 'Nmap done : 1 IP, 4 ports en 1,52 s. Scanner sans autorisation est illégal.', c: 'mut' });
+      }
+      case 'ping': {
+        const hote = cible.replace(/[^\w.\-]/g, '').slice(0, 40) || 'cygnos.lab';
+        const ms = () => (8 + Math.random() * 30).toFixed(1);
+        return lent(450,
+          { t: 'out', texte: `PING ${hote} (simulation) : 56 octets de données`, c: 'mut' },
+          ...[1, 2, 3, 4].map<Ligne>(i => ({ t: 'out', texte: `64 octets de ${hote} : icmp_seq=${i} ttl=57 temps=${ms()} ms` })),
+          { t: 'out', texte: '4 paquets émis, 4 reçus, 0 % de perte.', c: 'ok' });
+      }
+      case 'hack': {
+        const barre = (n: number) => `[${'#'.repeat(n)}${'.'.repeat(10 - n)}] ${n * 10} %`;
+        return lent(420,
+          { t: 'out', texte: 'Initialisation de l’attaque…', c: 'mut' },
+          ...[2, 5, 8, 10].map<Ligne>(n => ({ t: 'out', texte: barre(n) })),
+          { t: 'out', texte: 'ACCÈS REFUSÉ. Ici, on apprend à défendre. 😉 Essayez « nmap » ou « ctf ».', c: 'ambre' });
+      }
+      case 'neofetch': case 'cygnos': {
+        const infos = ['visiteur@cygnos', '---------------', 'Club : CYGNOS (ISGA)', 'Domaine : cybersécurité', `Équipe : ${equipe.length} membres du bureau`, `Ressources : ${nbRessources}`, `Chasse au flag : ${trouves().length}/${DRAPEAUX.length}`];
+        return ajouter(...LOUP.map<Ligne>((l, i) => ({ t: 'out', texte: `${l.padEnd(26)}${infos[i] ?? ''}`, c: 'ok' })), ...infos.slice(LOUP.length).map<Ligne>(x => ({ t: 'out', texte: ' '.repeat(26) + x })));
+      }
+      case 'matrix':
+        window.dispatchEvent(new Event('cygnos-matrix'));
+        return ajouter(...sortie(['Suivez le lapin blanc… (Échap ou un clic pour arrêter)', 'ok']));
+      case 'history': case 'historique': {
+        const h = [...historique.current].reverse();
+        return ajouter(...(h.length ? h.map<Ligne>((x, i) => ({ t: 'out', texte: `${String(i + 1).padStart(3)}  ${x}` })) : sortie('Historique vide.')));
+      }
+      case 'theme': { const s = basculerTheme(); return ajouter(...sortie([`Thème : ${s === 'light' ? 'clair' : 'sombre'}.`, 'mut'])); }
+      case 'pwd': return ajouter(...sortie('/home/visiteur'));
+      case 'id': return ajouter(...sortie('uid=1000(visiteur) gid=1000(curieux) groupes=1000(curieux),4242(futurs-membres)'));
+      case 'uname': return ajouter(...sortie(args.includes('-a') ? 'CYGNOS-OS 1.0 cygnos.lab #1 SMP React/Vite x86_64 (club ISGA)' : 'CYGNOS-OS'));
+      case 'ctf': {
+        const n = trouves().length;
+        aller('chasse');
+        return ajouter(...sortie(
+          ['Chasse au flag : cinq drapeaux cachés dans le site.', 'ok'],
+          `Progression : ${n}/${DRAPEAUX.length}.`,
+          'Validez un drapeau avec : flag CYGNOS{…}',
+          ['Ouverture de la page Chasse au flag…', 'mut']
+        ));
+      }
+      case 'flag': {
+        const saisie = texte.slice(cmd.length).trim();
+        if (!saisie) return ajouter(...sortie(['Usage : flag CYGNOS{…}', 'err']));
+        const v = valider(saisie);
+        if (!v.ok) return ajouter(...sortie(['Ce n’est pas un drapeau du jeu. Il a la forme CYGNOS{…}.', 'err']));
+        return ajouter(...sortie(v.nouveau ? [`Drapeau validé : « ${v.drapeau.titre} » (${v.total}/${DRAPEAUX.length}).`, 'ok'] : ['Celui-là, vous l’aviez déjà.', 'ambre']));
+      }
       case 'sudo': return ajouter(...sortie(['Bien tenté. Ici, on apprend à défendre, pas à devenir root. 😉', 'ambre']));
       case 'clear': case 'cls': setLignes([]); return;
       default: {
@@ -121,6 +233,7 @@ export default function TerminalAccueil({ equipe, evenements, nbRessources, actu
   /** Bouton « Actualiser » : efface l'écran et l'historique, remet le message d'accueil et recharge les données publiques (équipe, événements). */
   const actualiser = () => {
     setLignes(accueil); setSaisie(''); setOccupe(false); historique.current = []; position.current = -1;
+    try { localStorage.removeItem(CLE_HISTORIQUE); } catch { /* stockage indisponible */ }
     recharger();
     champ.current?.focus({ preventScroll: true });
   };

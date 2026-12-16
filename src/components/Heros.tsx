@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { PAGES } from '@/lib/pages';
 import Image from './Img';
+import { useToast } from './ToastProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Col, Container, Row } from 'react-bootstrap';
 import Bouclier3D from './Bouclier3D';
@@ -150,7 +151,13 @@ export default function Heros() {
   // Yeux du loup : un clic (ou Entrée / Espace) sur le logo les éteint ou les rallume ; le choix est gardé pour la prochaine visite.
   const [yeux, setYeux] = useState(true);
   useEffect(() => { try { if (localStorage.getItem('cygnos-yeux') === 'off') setYeux(false); } catch { /* stockage indisponible */ } }, []);
+  // Clics rapprochés : sept en moins de huit secondes réveillent le quatrième drapeau de la chasse (page /chasse).
+  const clics = useRef<number[]>([]);
+  const notifier = useToast();
   const basculerYeux = () => {
+    const maintenant = Date.now();
+    clics.current = [...clics.current.filter(t => maintenant - t < 8000), maintenant];
+    if (clics.current.length >= 7) { clics.current = []; notifier('Le loup grogne… « CYGNOS{le_loup_sait_tout} ». Validez ce drapeau sur la page Chasse au flag.', 'alerte'); }
     const suite = !yeux;
     setYeux(suite);
     try { localStorage.setItem('cygnos-yeux', suite ? 'on' : 'off'); } catch { /* stockage indisponible */ }

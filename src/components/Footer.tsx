@@ -2,6 +2,7 @@ import Image from './Img';
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { PAGES } from '@/lib/pages';
+import BoutonInstaller from './BoutonInstaller';
 
 export default function PiedDePage() {
   const annee = new Date().getFullYear();
@@ -39,6 +40,7 @@ export default function PiedDePage() {
               <li><Link to={PAGES.rejoindre[0]}>Nous contacter</Link></li>
               <li><Link to={PAGES.cyberlab[0]}>Laboratoire de cybersécurité</Link></li>
               <li><Link to={PAGES.rejoindre[0]}>Envoyer ma candidature</Link></li>
+              <li><Link to={PAGES.chasse[0]}>Chasse au flag</Link></li>
               <li><Link to="/admin" rel="nofollow">Administration</Link></li>
             </ul>
           </Col>
@@ -47,6 +49,7 @@ export default function PiedDePage() {
           <span>© {annee} CYGNOS – Club de cybersécurité de l’ISGA. Tous droits réservés.</span>
           <nav className="pied-bas-liens" aria-label="Informations">
             <a href="#contenu">Retour en haut</a>
+            <BoutonInstaller />
           </nav>
           <span className="pied-charte">Pratiquez la cybersécurité de façon éthique et légale.</span>
         </div>
