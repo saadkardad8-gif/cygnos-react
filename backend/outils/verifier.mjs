@@ -7,7 +7,7 @@ const cfg = charger(); const p = problemes(cfg); if (p.length) { console.error(p
 let ok = true; const ligne = (bon, t) => { console.log(`${bon ? 'OK  ' : 'ÉCHEC'}  ${t}`); if (!bon) ok = false; };
 try {
   await ouvrir(cfg.sql); ligne(true, 'connexion SQL Server chiffrée (TLS)');
-  const chiffre = (await requete('SELECT CONVERT(varchar(10), CONNECTIONPROPERTY('encrypt_option')) AS e')).lignes[0]?.e;
+  const chiffre = (await requete("SELECT CONVERT(varchar(10), CONNECTIONPROPERTY('encrypt_option')) AS e")).lignes[0]?.e;
   ligne(chiffre === true || chiffre === 'TRUE', 'la session est bien chiffrée');
   const j = await depot.verifierJournal(); ligne(j.ok, `journal de sécurité : ${j.total} ligne(s), chaîne ${j.ok ? 'intacte' : `ROMPUE à la ligne ${j.erreurAu}`}`);
   for (const [sqlTest, nom] of [['UPDATE dbo.journal_audit SET action = N\'x\' WHERE seq = -1', 'modifier le journal'], ['DELETE FROM dbo.journal_audit WHERE seq = -1', 'effacer le journal'], ['CREATE TABLE dbo.pirate (a INT)', 'créer une table'], ['SELECT TOP 1 * FROM sys.sql_logins', 'lire les logins du serveur']]) {
