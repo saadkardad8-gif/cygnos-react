@@ -32,7 +32,8 @@ try {
 
   let r = await api('POST', '/api/admin/connexion', { identifiant: 'integration@test.local', motDePasse: 'mauvais-mauvais-mauvais' }); verif(r.s === 401, 'mauvais mot de passe refusé', r.s);
   r = await api('POST', '/api/admin/connexion', { identifiant: 'integration@test.local', motDePasse: mdp }); verif(r.s === 200 && cookie, 'connexion', JSON.stringify(r));
-  r = await api('GET', '/api/admin/moi'); verif(r.s === 403 && r.d?.deuxfa_requise, '2FA exigée avant tout accès', r.s);
+  r = await api('GET', '/api/admin/candidatures'); verif(r.s === 403 && r.d?.deuxfa_requise, '2FA exigée avant tout accès', r.s);
+  r = await api('GET', '/api/admin/moi'); verif(r.s === 200 && r.d?.moi?.deuxfaRequise === true, 'moi reste accessible pour activer la 2FA', r.s);
   // 2FA
   r = await api('POST', '/api/admin/mon-compte/2fa', { action: 'preparer' }); verif(r.s === 200 && r.d?.secret && r.d?.qr?.startsWith('data:image/png'), '2FA préparer', JSON.stringify(r).slice(0, 120));
   const secret = (r.d?.secret ?? '').replaceAll(' ', '');
