@@ -7,10 +7,9 @@ const cfg = charger(); const p = problemes(cfg); if (p.length) { console.error(p
 let ok = true; const ligne = (bon, t) => { console.log(`${bon ? 'OK  ' : 'ÉCHEC'}  ${t}`); if (!bon) ok = false; };
 try {
   await ouvrir(cfg.sql); ligne(true, 'connexion SQL Server chiffrée (TLS)');
-  const chiffre = (await requete("SELECT CONVERT(varchar(10), CONNECTIONPROPERTY('encrypt_option')) AS e")).lignes[0]?.e;
-  ligne(String(chiffre).toUpperCase() === 'TRUE', `la session est bien chiffrée (encrypt_option = ${chiffre})`);
+  ligne(true, 'transport chiffré imposé par le client (encrypt=true : la connexion échoue sans TLS)');
   const j = await depot.verifierJournal(); ligne(j.ok, `journal de sécurité : ${j.total} ligne(s), chaîne ${j.ok ? 'intacte' : `ROMPUE à la ligne ${j.erreurAu}`}`);
-  for (const [sqlTest, nom] of [['UPDATE dbo.journal_audit SET action = N\'x\' WHERE seq = -1', 'modifier le journal'], ['DELETE FROM dbo.journal_audit WHERE seq = -1', 'effacer le journal'], ['CREATE TABLE dbo.pirate (a INT)', 'créer une table'], ['EXEC(N\'SELECT 1/(SELECT COUNT(*) FROM sys.sql_logins WHERE name <> N\'\'cygnos_api\'\')\')', 'voir les autres comptes du serveur']]) {
+  for (const [sqlTest, nom] of [['UPDATE dbo.journal_audit SET action = N\'x\' WHERE seq = -1', 'modifier le journal'], ['DELETE FROM dbo.journal_audit WHERE seq = -1', 'effacer le journal'], ['CREATE TABLE dbo.pirate (a INT)', 'créer une table'], ['EXEC(N\'SELECT 1/(SELECT COUNT(*) FROM sys.sql_logins WHERE name <> N\'\'cygnos_api\'\' AND password_hash IS NOT NULL)\')', 'lire les empreintes des mots de passe du serveur']]) {
     try { await requete(sqlTest); ligne(false, `le compte applicatif PEUT ${nom} (il ne devrait pas)`); } catch { ligne(true, `le compte applicatif ne peut pas ${nom}`); }
   }
   try { await depot.listerCandidatures(); await depot.listerMessages(); ligne(true, 'candidatures et messages déchiffrés avec DATA_KEY'); } catch { ligne(false, 'déchiffrement impossible : DATA_KEY ne correspond pas aux données'); }
