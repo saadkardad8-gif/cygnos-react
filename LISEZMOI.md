@@ -53,3 +53,6 @@ Les réponses aux « questions du club » sont rattachées aux questions de la b
 
 Le fichier `.github/workflows/pages.yml` construit le site (avec `BASE=/cygnos-react/`) et le publie à chaque envoi sur `main` : https://saadkardad8-gif.github.io/cygnos-react/
 Sur GitHub Pages, le site est statique. La variable `VITE_SERVEUR_CLUB` (dans le workflow) le relie au serveur Railway : les événements, actualités, membres et ressources viennent de sa base, les candidatures et inscriptions y sont envoyées, et `/admin` ouvre l'administration du serveur. Côté serveur, seule l'origine du site GitHub est acceptée (`src/lib/vitrine.ts`, variable facultative `ORIGINES_VITRINE`).
+
+## Backend SQL Server (dossier `backend/`)
+API sécurisée (comptes admin + 2FA, candidatures et messages chiffrés, contenu du club, classement de la chasse au flag) sur SQL Server. Installation et détails de sécurité : `backend/LISEZMOI.md`.
