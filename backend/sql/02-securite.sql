@@ -35,7 +35,7 @@ CLOSE c; DEALLOCATE c;
 GRANT SELECT ON dbo.domaines TO cygnos_api;                         -- référentiel : lecture seule
 GRANT SELECT, INSERT ON dbo.journal_audit TO cygnos_api;            -- journal : ajout seul
 DENY UPDATE, DELETE ON dbo.journal_audit TO cygnos_api;             -- (le déclencheur INSTEAD OF le refuse aussi)
-DENY ALTER ANY USER, CREATE TABLE, CREATE PROCEDURE, CREATE VIEW, ALTER ANY SCHEMA, VIEW ANY DEFINITION TO cygnos_api;
+DENY ALTER ANY USER, CREATE TABLE, CREATE PROCEDURE, CREATE VIEW, ALTER ANY SCHEMA TO cygnos_api;
 GO
 PRINT N'Compte cygnos_api créé avec les droits minimaux.';
 GO
