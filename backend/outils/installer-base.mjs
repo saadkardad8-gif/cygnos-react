@@ -24,5 +24,7 @@ for (const f of ['01-base-et-schema.sql', '02-securite.sql']) {
   process.stdout.write((r.stdout ?? '').replaceAll(mdp, '***'));
   if (r.status !== 0) { process.stderr.write((r.stderr ?? '').replaceAll(mdp, '***')); console.error(`Échec de ${f} (code ${r.status}).`); process.exit(1); }
 }
-ecrireEnv({ SQL_SERVEUR: serveur.split('\\')[0], ...(serveur.includes('\\') ? {} : {}) });
+const local = /^(localhost|127\.0\.0\.1|\.)(\\|$)/i.test(serveur);
+// Sur la même machine, le certificat auto-signé de SQL Server est accepté (le trafic ne quitte pas le PC) ; ailleurs il faut un vrai certificat.
+ecrireEnv({ SQL_SERVEUR: serveur.split('\\')[0], ...(local ? { SQL_FAIRE_CONFIANCE_CERTIFICAT: 'oui' } : {}) });
 console.log('\nBase prête. Étape suivante : npm run preparer, puis npm run creer-admin, puis npm start.');

@@ -1,3 +1,8 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+// Charge .env (à côté de package.json) pour le serveur ET les outils ; les variables déjà définies gagnent.
+const ENV = fileURLToPath(new URL('../.env', import.meta.url));
+if (existsSync(ENV)) { try { process.loadEnvFile(ENV); } catch { /* .env illisible : problemes() le signalera */ } }
 // Lecture et vérification de la configuration. L'API refuse de démarrer si une clé manque : pas de valeur par défaut dangereuse.
 const lire = nom => (process.env[nom] ?? '').trim();
 const oui = (nom, defaut) => { const v = lire(nom).toLowerCase(); return v === '' ? defaut : ['1', 'oui', 'true', 'yes'].includes(v); };
