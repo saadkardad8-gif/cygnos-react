@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
 import CurseurCyber from './components/CurseurCyber';
+import SansWifi from './components/SansWifi';
+import SectionTerminal from './components/SectionTerminal';
 import Gabarit from './pages/Gabarit';
 import Heros from './components/Heros';
 import APropos from './components/APropos';
@@ -26,7 +28,7 @@ export default function App() {
       <ToastProvider>
         <Routes>
           <Route element={<Gabarit />}>
-            <Route path={PAGES.accueil[0]} element={<Heros />} />
+            <Route path={PAGES.accueil[0]} element={<><Heros /><AvecContenu>{(c, actualiser) => <SectionTerminal equipe={c.equipe.map(m => ({ nom: m.nom, role: m.role }))} evenements={c.evenements.map(e => ({ titre: e.titre, type: e.type, date: e.date, lieu: e.lieu }))} nbRessources={c.ressources.length} actualiser={actualiser} />}</AvecContenu></>} />
             <Route path={PAGES.apropos[0]} element={<APropos />} />
             <Route path={PAGES.domaines[0]} element={<Domaines />} />
             <Route path={PAGES.evenements[0]} element={<AvecContenu>{c => <><Evenements evenements={c.evenements} /><Arene /></>}</AvecContenu>} />
@@ -41,6 +43,7 @@ export default function App() {
           <Route path="*" element={<Introuvable />} />
         </Routes>
         <CurseurCyber />
+        <SansWifi />
       </ToastProvider>
     </>
   );

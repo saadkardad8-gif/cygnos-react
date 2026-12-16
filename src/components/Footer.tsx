@@ -12,7 +12,7 @@ export default function PiedDePage() {
           <Col lg={5}>
             <div className="pied-logos">
               <span className="logo-cygnos">
-                <Image src="/images/cygnos-bouclier.png" alt="" width={300} height={292} loading="eager" />
+                <Image src="/images/cygnos-loup-logo.webp" alt="" width={300} height={292} loading="eager" />
                 <b>CYGNOS</b>
               </span>
             </div>
@@ -39,7 +39,7 @@ export default function PiedDePage() {
               <li><Link to={PAGES.rejoindre[0]}>Nous contacter</Link></li>
               <li><Link to={PAGES.cyberlab[0]}>Laboratoire de cybersécurité</Link></li>
               <li><Link to={PAGES.rejoindre[0]}>Envoyer ma candidature</Link></li>
-              <li><Link to="/admin">Administration</Link></li>
+              <li><Link to="/admin" rel="nofollow">Administration</Link></li>
             </ul>
           </Col>
         </Row>

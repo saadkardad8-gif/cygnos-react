@@ -138,7 +138,7 @@ html[data-theme='light'] {
   --bs-link-color: #1f5a06; --bs-link-color-rgb: 31, 90, 6; --bs-link-hover-color: #14400a; --bs-link-hover-color-rgb: 20, 64, 10;
   .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%232c6b0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
   .btn-close { filter: none; }
-  .curseur-cyber { border-color: #3f9a14; &::after { background: #3f9a14; } }
+  .curseur-cyber { &::after { background: #3f9a14; box-shadow: none; } }
   .charte .puce-isga img { filter: none; mix-blend-mode: normal; }
   .quiz-option.faux, .erreur-champ { color: var(--cy-erreur); }
 }
@@ -230,6 +230,14 @@ h1, h2, h3, h4, h5 { text-transform: uppercase; }
   .defiler { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font: 500 0.78rem var(--font-mono); color: var(--cy-brume); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
     &::after { content: ''; width: 1px; height: 34px; background: linear-gradient($lime, transparent); animation: descend 2s ease-in-out infinite; } }
 }
+// Effet « 4D » du hero : lumière qui suit le pointeur, étincelles, profondeur au défilement (--pf va de 0 à 1 quand on quitte l'accueil).
+.heros { --pf: 0;
+  .lueur4d { position: absolute; left: -340px; top: -340px; width: 680px; height: 680px; z-index: 0; pointer-events: none; will-change: transform; transform: translate3d(78%, 45%, 0); background: radial-gradient(circle closest-side, rgba(148, 224, 76, 0.4), rgba(148, 224, 76, 0.1) 50%, transparent 100%); }
+  .effet4d { z-index: 3; pointer-events: none; }
+  .col-loup { transform: translateY(calc(var(--pf) * -80px)) scale(calc(1 + var(--pf) * 0.22)); will-change: transform; }
+  canvas:not(.effet4d):not(.scene-3d) { transform: translateY(calc(var(--pf) * 60px)); }
+}
+@media (prefers-reduced-motion: reduce) { .heros .lueur4d { display: none; } .heros .col-loup { transform: none; will-change: auto; } }
 .curseur { display: inline-block; width: 0.34em; height: 0.72em; margin-left: 0.1em; background: $lime; vertical-align: -0.02em; animation: clignote 1.1s steps(1) infinite; }
 @keyframes clignote { 50% { opacity: 0; } }
 @keyframes descend { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
@@ -237,15 +245,27 @@ h1, h2, h3, h4, h5 { text-transform: uppercase; }
   img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 1.5px rgba(148, 224, 76, 0.75)) drop-shadow(0 0 44px rgba(148, 224, 76, 0.28)); }
   &::before { content: ''; position: absolute; inset: -9%; border: 1px dashed rgba(148, 224, 76, 0.3); border-radius: 50%; animation: tourne 60s linear infinite; } }
 @keyframes tourne { to { transform: rotate(360deg); } }
+// Yeux du loup : seuls ces deux calques s'animent (opacité uniquement, donc sans coût de mise en page). Allumés par défaut ; toutes les 14 s
+// ils s'éteignent lentement (2,2 s) : l'éclat blanc-vert cède la place à une braise verte qui s'éteint à son tour ; une seconde de pause,
+// puis le chemin inverse (2,4 s). Même rythme dans la version 3D (Bouclier3D.tsx).
+.bouclier img.yeux-loup { position: absolute; inset: 0; filter: none; pointer-events: none; will-change: opacity; animation-duration: 14s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.bouclier img.yeux-loup.eclat { animation-name: yeux-eclat; }
+.bouclier img.yeux-loup.braise { opacity: 0; animation-name: yeux-braise; }
+@keyframes yeux-eclat { 0%, 52.9% { opacity: 1; } 63.1%, 81.7% { opacity: 0; } 92.9%, 100% { opacity: 1; } }
+@keyframes yeux-braise { 0%, 52.9% { opacity: 0; } 57.6% { opacity: 1; } 68.6%, 75.7% { opacity: 0; } 87.7% { opacity: 1; } 92.9%, 100% { opacity: 0; } }
+// Clic sur le logo : yeux éteints (calques invisibles, animation arrêtée) ou rallumés.
+.bouclier { cursor: pointer; -webkit-tap-highlight-color: transparent; &:focus-visible { outline: 2px solid $lime; outline-offset: 8px; border-radius: 50%; } }
+.bouclier.yeux-eteints img.yeux-loup { animation: none; opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .bouclier img.yeux-loup { animation: none; will-change: auto; } .bouclier img.yeux-loup.eclat { opacity: 1; } .bouclier img.yeux-loup.braise { opacity: 0; } }
 // Bouclier 3D : le canvas déborde du cadre pour laisser de la place aux anneaux et aux points en orbite.
 .bouclier {
   .scene-3d { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; max-width: none; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; z-index: 1;
     -webkit-mask-image: radial-gradient(closest-side, #000 76%, transparent 100%); mask-image: radial-gradient(closest-side, #000 76%, transparent 100%); }
-  &.en-3d { .scene-3d { opacity: 1; } img { opacity: 0; transition: opacity 0.4s ease; } &::before { opacity: 0.5; } }
+  &.en-3d { .scene-3d { opacity: 1; } img { opacity: 0; transition: opacity 0.4s ease; } img.yeux-loup { animation: none; opacity: 0 !important; } &::before { opacity: 0.5; } }
 }
 @media (max-width: 991.98px) {
   .heros { padding-top: 104px; .defiler { display: none; } }
-  .bouclier { width: 104px; margin-inline: 0; &::before { display: none; } }
+  .bouclier { width: 168px; margin-inline: 0; &::before { display: none; } }
 }
 .entree { opacity: 0; transform: translateY(18px); animation: entree 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; &.e2 { animation-delay: 0.18s; } &.e3 { animation-delay: 0.34s; } &.e4 { animation-delay: 0.5s; } }
 @keyframes entree { to { opacity: 1; transform: none; } }
@@ -514,10 +534,11 @@ button.membre-clic { border: 0; width: 100%; text-align: left; color: inherit; f
 .fiche { display: grid; grid-template-columns: 150px 1fr; gap: 10px 18px; margin: 6px 0 0; font-size: 0.94rem; dt { color: var(--cy-brume); font-weight: 400; } dd { word-break: break-word; white-space: pre-wrap; margin: 0; } }
 .modal-title { font-family: var(--font-titre); font-weight: 800; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.05; }
 .btn-close { filter: invert(1) grayscale(1) brightness(2); }
-.curseur-cyber { position: fixed; z-index: 99999; top: -12px; left: -12px; width: 24px; height: 24px; border: 1px solid $lime-vif; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 150ms ease, width 180ms ease, height 180ms ease, border-color 180ms ease, background-color 180ms ease; box-shadow: 0 0 14px rgba(148, 225, 65, 0.35); will-change: transform;
-  &::after { content: ''; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: $lime-vif; top: 9px; left: 9px; }
+// Curseur : seul le point vert reste (le cercle autour a été retiré). Au survol d'un lien ou d'un bouton, le point grossit et passe à l'ambre.
+.curseur-cyber { position: fixed; z-index: 99999; top: -12px; left: -12px; width: 24px; height: 24px; pointer-events: none; opacity: 0; transition: opacity 150ms ease; will-change: transform;
+  &::after { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: $lime-vif; top: 9px; left: 9px; box-shadow: 0 0 8px rgba(148, 225, 65, 0.6); transition: transform 180ms ease, background-color 180ms ease; }
   &.visible { opacity: 1; }
-  &.actif { width: 38px; height: 38px; top: -19px; left: -19px; border-color: $ambre; background: rgba(148, 225, 65, 0.12); }
+  &.actif::after { background: $ambre; transform: scale(1.8); box-shadow: 0 0 10px rgba(255, 180, 60, 0.55); }
 }
 .titre-mouvant { translate: var(--mvt-x, 0) var(--mvt-y, 0); font-variation-settings: 'wght' var(--mvt-poids, 800); transition: translate 120ms ease-out, font-variation-settings 120ms ease-out; }
 .pied-texte-mouvant { translate: var(--mvt-x, 0) var(--mvt-y, 0); font-weight: var(--mvt-poids, 500); transition: translate 120ms ease-out, font-weight 120ms ease-out; }
@@ -656,3 +677,37 @@ button.membre-clic { border: 0; width: 100%; text-align: left; color: inherit; f
 .page:focus { outline: none; }
 .page > .sec:first-child { padding-top: 150px; border-top: 0; }
 @media (max-width: 700px) { .page > .sec:first-child { padding-top: 116px; } }
+
+// Terminal interactif de l'accueil.
+.terminal-sec { padding: 72px 0 64px; code { font: 500 0.95em var(--font-mono); color: var(--cy-vert-vif-t); } .tete { margin-bottom: 30px; } }
+.term-hote { max-width: 860px; min-height: 452px; }
+.term { cursor: text; max-width: 860px;
+  .term-refresh { margin-left: auto; cursor: pointer; font: 500 0.78rem var(--font-mono); color: var(--cy-vert-vif-t); background: transparent; border: 1px solid var(--cy-trait); padding: 4px 10px; white-space: nowrap;
+    &:hover, &:focus-visible { color: #07130a; background: $lime; border-color: $lime; } }
+  .term-corps { height: 300px; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 6px; font: 400 0.92rem/1.65 var(--font-mono); white-space: pre-wrap; word-break: break-word;
+    .c-ok { color: var(--cy-vert-vif-t); } .c-mut { color: var(--cy-brume); } .c-ambre { color: var(--cy-ambre-t); } .c-err { color: #ff8a8a; } }
+  .term-saisie { display: flex; align-items: center; gap: 8px; padding: 6px 20px 14px; font: 400 0.92rem var(--font-mono);
+    label { flex: 0 0 auto; white-space: nowrap; }
+    input { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: 0; color: #eaf1fb; font: inherit; caret-color: $lime; padding: 6px 0; &::placeholder { color: #5f6f8f; } }
+    &:focus-within { box-shadow: inset 0 -2px 0 $lime; } }
+  .term-puces { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 18px; border-top: 1px solid var(--cy-trait-2);
+    .tag { font-family: var(--font-mono); cursor: pointer; background: transparent; color: var(--cy-vert-vif-t); border: 1px solid var(--cy-trait); &:disabled { opacity: 0.5; cursor: default; } &:hover:not(:disabled), &:focus-visible { color: #07130a; background: $lime; border-color: $lime; } } } }
+@media (max-width: 600px) {
+  .terminal-sec { padding: 56px 0 48px; }
+  .term .term-corps { height: 260px; font-size: 0.82rem; padding: 14px 14px 4px; }
+  .term .term-saisie { padding: 6px 14px 12px; flex-wrap: wrap; row-gap: 0; input { flex-basis: 100%; font-size: 16px; } }
+  .term .term-puces { padding: 10px 14px 14px; }
+}
+
+// Écran « Pas de connexion » (composant SansWifi) : couvre la page tant que le réseau est coupé, puis disparaît au retour de la connexion.
+body.sans-wifi-actif { overflow: hidden; }
+.sans-wifi { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px; background: rgba(7, 12, 24, 0.97); animation: sans-wifi-entree 0.3s ease both; }
+.sans-wifi-carte { width: min(480px, 100%); text-align: center; padding: 36px 28px; background: #0d1526; border: 1px solid #1f2d4a; border-top: 3px solid $lime; color: #e8eefc;
+  img { height: 88px; width: auto; margin-bottom: 14px; }
+  h2 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 12px; }
+  p { margin: 0 0 18px; color: #a9b6d3; } }
+.sans-wifi-points { display: flex; justify-content: center; gap: 8px;
+  i { width: 9px; height: 9px; border-radius: 50%; background: $lime; animation: sans-wifi-pouls 1.2s ease-in-out infinite; &:nth-child(2) { animation-delay: 0.2s; } &:nth-child(3) { animation-delay: 0.4s; } } }
+@keyframes sans-wifi-pouls { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+@keyframes sans-wifi-entree { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sans-wifi, .sans-wifi-points i { animation: none; } }
