@@ -38,3 +38,13 @@ Railway est dans le cloud : il ne voit pas SQL Server sur votre PC. Il faut une 
 
 ## Tests
 `npm test` (17 tests : chiffrement, TOTP, mots de passe, CORS, CSRF, session falsifiée/révoquée, droits, blocage anti-force-brute, 2FA et rejeu, chasse au flag), sans SQL Server (dépôt simulé).
+
+## En ligne : Azure SQL + Railway (recommandé)
+Architecture : **navigateur → site (Railway) → API (Railway, réseau privé, sans adresse publique) → Azure SQL**.
+1. **Azure** : créer une base *Azure SQL Database* (offre gratuite), nommée `cygnos_bastion`, avec une connexion administrateur SQL. Dans « Mise en réseau » : cocher « Autoriser les services Azure » **et** ajouter votre adresse IP (pour installer la base et créer le compte admin depuis votre PC).
+2. Sur votre PC, dans `backend/` : `npm install`, `npm run preparer`, `npm run installer-azure` (schéma + compte `cygnos_api` aux droits minimaux), `npm run creer-admin` (se connecte à Azure et crée votre compte).
+3. **Railway** : nouveau service depuis le même dépôt GitHub, *Root Directory* = `backend`. Onglet *Variables* → *Raw Editor* → coller (`npm run variables-railway` copie tout dans le presse-papiers). Ne pas créer de domaine public pour ce service.
+4. Dans le service du **site** : variable `API_URL=http://<nom-du-service-api>.railway.internal:<PORT>` (le port est la variable `PORT` du service API, affichée dans Railway). Le site relaie alors `/api` vers l'API en réseau privé.
+5. Vérifier : `https://<votre-site>/api/sante` doit répondre `{"ok":true,"base":"sqlserver"}`, puis se connecter sur `/admin`.
+
+`PROXYS_DE_CONFIANCE=2` : l'adresse du visiteur est lue après deux relais (Railway puis le site), pour que les limites anti-force-brute visent le bon visiteur.
