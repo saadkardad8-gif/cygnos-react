@@ -7,7 +7,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { PAGES, type Page } from '@/lib/pages';
 
 const LIENS: Page[] = ['accueil', 'apropos', 'domaines', 'evenements', 'cyberlab', 'equipe'];
-const PLUS: Page[] = ['actualites', 'ressources', 'quiz', 'chasse'];
+const PLUS: Page[] = ['actualites', 'ressources', 'quiz', 'chasse', 'plateforme'];
 
 export default function BarreNavigation() {
   const [ouvert, setOuvert] = useState(false);

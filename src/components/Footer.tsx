@@ -41,6 +41,7 @@ export default function PiedDePage() {
               <li><Link to={PAGES.cyberlab[0]}>Laboratoire de cybersécurité</Link></li>
               <li><Link to={PAGES.rejoindre[0]}>Envoyer ma candidature</Link></li>
               <li><Link to={PAGES.chasse[0]}>Chasse au flag</Link></li>
+              <li><Link to={PAGES.plateforme[0]}>Plateforme CYGNOS</Link></li>
               <li><Link to="/admin" rel="nofollow">Administration</Link></li>
             </ul>
           </Col>

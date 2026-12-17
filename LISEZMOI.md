@@ -56,3 +56,7 @@ Sur GitHub Pages, le site est statique. La variable `VITE_SERVEUR_CLUB` (dans le
 
 ## Backend SQL Server (dossier `backend/`)
 API sécurisée (comptes admin + 2FA, candidatures et messages chiffrés, contenu du club, classement de la chasse au flag) sur SQL Server. Installation et détails de sécurité : `backend/LISEZMOI.md`.
+
+## Plateforme CYGNOS (12 modules)
+Page `/plateforme` : portfolio, bourse de stages, mentorat, labs, parcours 30 jours, compétition, audit PME (FR/AR), registre loi 09-08, coffre de secrets (AES-GCM), formations, marque blanche, certificats vérifiables.
+Les données saisies restent dans le navigateur (mode découverte). Registre des certificats : `public/certificats.json` (empreintes seulement). Contact des formations : `CONTACT_CLUB` dans `src/lib/plateforme.ts`.

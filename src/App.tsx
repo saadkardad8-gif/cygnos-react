@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
 import CurseurCyber from './components/CurseurCyber';
@@ -27,8 +27,23 @@ import Palette from './components/Palette';
 import PluieMatrix from './components/PluieMatrix';
 const Chasse = lazy(() => import('./components/Chasse'));
 const ArchivesDuLoup = lazy(() => import('./pages/ArchivesDuLoup'));
+const Plateforme = lazy(() => import('./components/plateforme/Plateforme'));
+const Portfolio = lazy(() => import('./components/plateforme/Portfolio'));
+const Stages = lazy(() => import('./components/plateforme/Stages'));
+const Mentorat = lazy(() => import('./components/plateforme/Mentorat'));
+const Labs = lazy(() => import('./components/plateforme/Labs'));
+const Parcours = lazy(() => import('./components/plateforme/Parcours'));
+const Competition = lazy(() => import('./components/plateforme/Competition'));
+const AuditPme = lazy(() => import('./components/plateforme/AuditPme'));
+const Registre = lazy(() => import('./components/plateforme/Registre'));
+const Coffre = lazy(() => import('./components/plateforme/Coffre'));
+const Formations = lazy(() => import('./components/plateforme/Formations'));
+const MarqueBlanche = lazy(() => import('./components/plateforme/MarqueBlanche'));
+const Certificats = lazy(() => import('./components/plateforme/Certificats'));
+import { appliquerMarque } from './lib/marque';
 
 export default function App() {
+  useEffect(() => { appliquerMarque(); }, []);
   return (
     <>
       <a className="passer-au-contenu" href="#contenu">Aller au contenu principal</a>
@@ -46,6 +61,19 @@ export default function App() {
             <Route path={PAGES.ressources[0]} element={<AvecContenu>{c => <Ressources ressources={c.ressources} />}</AvecContenu>} />
             <Route path={PAGES.quiz[0]} element={<Quiz />} />
             <Route path={PAGES.chasse[0]} element={<Chasse />} />
+            <Route path={PAGES.plateforme[0]} element={<Plateforme />} />
+            <Route path={PAGES.portfolio[0]} element={<Portfolio />} />
+            <Route path={PAGES.stages[0]} element={<Stages />} />
+            <Route path={PAGES.mentorat[0]} element={<Mentorat />} />
+            <Route path={PAGES.labs[0]} element={<Labs />} />
+            <Route path={PAGES.parcours[0]} element={<Parcours />} />
+            <Route path={PAGES.competition[0]} element={<Competition />} />
+            <Route path={PAGES.audit[0]} element={<AuditPme />} />
+            <Route path={PAGES.registre[0]} element={<Registre />} />
+            <Route path={PAGES.coffre[0]} element={<Coffre />} />
+            <Route path={PAGES.formations[0]} element={<Formations />} />
+            <Route path={PAGES.marque[0]} element={<MarqueBlanche />} />
+            <Route path={PAGES.certificats[0]} element={<Certificats />} />
             <Route path={PAGES.rejoindre[0]} element={<Candidature questions={QUESTIONS_FAQ} />} />
           </Route>
           <Route path="/archives-du-loup" element={<ArchivesDuLoup />} />
